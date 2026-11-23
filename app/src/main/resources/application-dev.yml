@@ -11,4 +11,9 @@ spring:
 
 jwt:
   secret-key: "0pLWQfSr8WbfGItjgriysBokWuWYXoebgo8pzH1ZDTg="
-  expiration: 86400000 
+  expiration: 86400000
+
+supabase:
+  url: https://xfaclyojrilwzwgekcxh.supabase.co
+  service-key: ${SUPABASE_SERVICE_KEY}
+  bucket: birth-certificates
