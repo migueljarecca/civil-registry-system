@@ -1,6 +1,5 @@
 package com.civil_registry.app.controller;
 
-import java.io.IOException;
 import java.net.URI;
 import java.util.List;
 
@@ -22,8 +21,8 @@ import com.civil_registry.app.constants.UserConstants;
 import com.civil_registry.app.models.dto.ResponseDto;
 import com.civil_registry.app.models.dto.birthcertificate.BirthCertificateCreateDto;
 import com.civil_registry.app.models.dto.birthcertificate.BirthCertificateResponseDto;
+import com.civil_registry.app.models.dto.birthcertificate.DocumentUrlResponseDto;
 import com.civil_registry.app.services.BirthCertificateService;
-import com.civil_registry.app.services.SupabaseStorageService;
 
 import jakarta.validation.Valid;
 
@@ -31,23 +30,22 @@ import jakarta.validation.Valid;
 @RequestMapping(path = "/birth-certificates", produces = { MediaType.APPLICATION_JSON_VALUE })
 public class BirthCertificateController {
 
-    private final SupabaseStorageService storageService;
     private final BirthCertificateService certificateService;
 
-    public BirthCertificateController(BirthCertificateService certificateService, 
-                                      SupabaseStorageService storageService) {
+    public BirthCertificateController(BirthCertificateService certificateService) {
         this.certificateService = certificateService;
-        this.storageService = storageService;
     }
 
     @GetMapping
     public ResponseEntity<List<BirthCertificateResponseDto>> fetchAll() {
-        return ResponseEntity.ok(certificateService.fetchAllCertificates());
+        return ResponseEntity
+                .ok(certificateService.fetchAllCertificates());
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<BirthCertificateResponseDto> fetchById(@PathVariable Long id) {
-        return ResponseEntity.ok(certificateService.fetchCertificate(id));
+        return ResponseEntity
+                .ok(certificateService.fetchCertificate(id));
     }
 
     @PostMapping
@@ -58,7 +56,9 @@ public class BirthCertificateController {
 
         URI location = URI.create("/birth-certificates/" + created.id());
 
-        return ResponseEntity.created(location).body(created);
+        return ResponseEntity
+                .created(location)
+                .body(created);
 
     }
 
@@ -71,22 +71,28 @@ public class BirthCertificateController {
                 .body(new ResponseDto(UserConstants.STATUS_200, "Birth Certificate deleted successfully"));
     }
 
+    
+    // ==========================================
+    // Document management endpoints
+    // ==========================================
 
     @PostMapping("/{id}/upload")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ResponseDto> uploadDocument(@PathVariable Long id, 
                                                       @RequestParam("file") MultipartFile file) {
-        try {
-            // 1. Upload to Supabase
-            String fileUrl = storageService.uploadFile(file);
+        // The service handles everything: uploading, updating the database, and deleting the old one.
+        certificateService.updateCertificateDocument(id, file);
+        
+        return ResponseEntity.ok(new ResponseDto("200", "File uploaded and updated successfully"));
+    } 
 
-            // 2. Update the entity in the database
-            certificateService.updateDocumentPath(id, fileUrl);
 
-            return ResponseEntity.ok(new ResponseDto("200", "File uploaded successfully"));
-        } catch (IOException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ResponseDto("500", "Error processing file"));
-        }    
+    @GetMapping("/{id}/document-url")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<DocumentUrlResponseDto> getDocumentUrl(@PathVariable Long id) {
+
+        String signedUrl = certificateService.generateDocumentUrl(id);
+
+        return ResponseEntity.ok(new DocumentUrlResponseDto(signedUrl));
     }    
 }

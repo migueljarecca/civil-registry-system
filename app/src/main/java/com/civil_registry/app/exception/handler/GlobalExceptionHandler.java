@@ -16,7 +16,7 @@ import com.civil_registry.app.exception.citizen.CitizenDniModificationException;
 import com.civil_registry.app.exception.common.InvalidPasswordException;
 import com.civil_registry.app.exception.common.ResourceAlreadyExistsException;
 import com.civil_registry.app.exception.common.ResourceNotFoundException;
-import com.civil_registry.app.exception.filedocument.FileDocumentAlreadyAssignedException;
+import com.civil_registry.app.exception.storage.StorageException;
 import com.civil_registry.app.models.dto.ErrorResponseDto;
 import com.civil_registry.app.models.dto.ValidationErrorResponseDto;
 
@@ -42,6 +42,26 @@ public class GlobalExceptionHandler {
 
         return new ResponseEntity<>(errorResponseDto, HttpStatus.FORBIDDEN);
     }
+
+    
+    // ==========================================
+    // Storage exceptions
+    // ==========================================
+
+    @ExceptionHandler(StorageException.class)
+    public ResponseEntity<ErrorResponseDto> handleStorageException(
+            StorageException exception,
+            WebRequest webRequest) {
+
+        ErrorResponseDto errorResponseDto = new ErrorResponseDto(
+                webRequest.getDescription(false),
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                exception.getMessage(),
+                LocalDateTime.now()
+        );
+
+        return new ResponseEntity<>(errorResponseDto, HttpStatus.INTERNAL_SERVER_ERROR);
+    }    
 
 
     // ==========================================
@@ -143,25 +163,6 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(errorResponseDto, HttpStatus.BAD_REQUEST);
     }
 
-
-    // ==========================================
-    // FileDocument exceptions
-    // ==========================================
-
-    @ExceptionHandler(FileDocumentAlreadyAssignedException.class)
-    public ResponseEntity<ErrorResponseDto>handleFileDocumentAlreadyAssignedException(
-            FileDocumentAlreadyAssignedException exception,
-            WebRequest webRequest){
-
-            ErrorResponseDto errorResponseDto = new ErrorResponseDto(
-                webRequest.getDescription(false),
-                HttpStatus.CONFLICT,
-                exception.getMessage(),
-                LocalDateTime.now()
-            );
-
-        return new ResponseEntity<>(errorResponseDto, HttpStatus.CONFLICT);
-    }
 
     // ==========================================
     // Fallback handler

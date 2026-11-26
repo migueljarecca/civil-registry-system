@@ -2,6 +2,8 @@ package com.civil_registry.app.services;
 
 import java.util.List;
 
+import org.springframework.web.multipart.MultipartFile;
+
 import com.civil_registry.app.models.dto.birthcertificate.BirthCertificateCreateDto;
 import com.civil_registry.app.models.dto.birthcertificate.BirthCertificateResponseDto;
 
@@ -14,6 +16,9 @@ public interface BirthCertificateService {
     BirthCertificateResponseDto createCertificate(BirthCertificateCreateDto createDto);
 
     void deleteCertificate(Long id);
+    
 
-    void updateDocumentPath(Long id, String fileUrl);
+    void updateCertificateDocument(Long id, MultipartFile file);
+
+    String generateDocumentUrl(Long id);
 }

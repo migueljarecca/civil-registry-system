@@ -10,7 +10,7 @@ spring:
     show-sql: true
 
 jwt:
-  secret-key: "0pLWQfSr8WbfGItjgriysBokWuWYXoebgo8pzH1ZDTg="
+  secret-key: ${JWT_SECRET}
   expiration: 86400000
 
 supabase:
