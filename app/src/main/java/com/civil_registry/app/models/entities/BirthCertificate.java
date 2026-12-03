@@ -34,12 +34,12 @@ public class BirthCertificate extends BaseEntity {
     // --- PARENT DETAILS ---
     // Relationship with the citizen who is the father
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "father_id")
+    @JoinColumn(name = "father_id", nullable = true)
     private Citizen father;
 
     // Relationship with the citizen who is the mother
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "mother_id")
+    @JoinColumn(name = "mother_id", nullable = true)
     private Citizen mother;
 
     // --- SCANNED DOCUMENT ---

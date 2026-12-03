@@ -2,21 +2,19 @@ package com.civil_registry.app.models.dto.birthcertificate;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Pattern;
 
 public class BirthCertificateCreateDto {
    
     @NotBlank(message = "Certificate number is required")
-    @Size(max = 20)
+    @Pattern (regexp = "^ACTA-\\d{4}-\\d{4}$", message = "The format must be ACTA-YYYY-NNNN (example: ACTA-2026-0005)")
     private String certificateNumber;
 
     @NotNull (message = "Citizen ID (child) is required")
     private Long citizenId;
 
-    @NotNull(message = "Father ID is required")
     private Long fatherId;
 
-    @NotNull(message = "Mother ID is required")
     private Long motherId;
 
     public String getCertificateNumber() {

@@ -11,6 +11,7 @@ import com.civil_registry.app.models.dto.citizen.CitizenCreateDto;
 import com.civil_registry.app.models.dto.citizen.CitizenResponseDto;
 import com.civil_registry.app.models.entities.Citizen;
 import com.civil_registry.app.models.mapper.CitizenMapper;
+import com.civil_registry.app.repositories.BirthCertificateRepository;
 import com.civil_registry.app.repositories.CitizenRepository;
 import com.civil_registry.app.services.CitizenService;
 
@@ -18,9 +19,12 @@ import com.civil_registry.app.services.CitizenService;
 public class CitizenServiceImpl implements CitizenService {
 
     private final CitizenRepository citizenRepository;
+    private final BirthCertificateRepository birthCertificateRepository;
 
-    public CitizenServiceImpl(CitizenRepository citizenRepository) {
+    public CitizenServiceImpl(CitizenRepository citizenRepository, 
+                                BirthCertificateRepository birthCertificateRepository) {
         this.citizenRepository = citizenRepository;
+        this.birthCertificateRepository = birthCertificateRepository;
     }
 
     @Override
@@ -75,9 +79,33 @@ public class CitizenServiceImpl implements CitizenService {
         Citizen citizen = citizenRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                     "Citizen", "id", String.valueOf(id)));
+
+        // 1. Verify whether the person is the child on a birth certificate
+        if (birthCertificateRepository.existsByCitizenId(id)) {
+            throw new ResourceAlreadyExistsException(
+                "No se puede eliminar al ciudadano porque tiene un acta de nacimiento asociada.");
+        }    
         
+        // 2. Verify whether it is the father or the mother on a birth certificate
+        if (birthCertificateRepository.existsByFatherId(id) || birthCertificateRepository.existsByMotherId(id)) {
+            throw new ResourceAlreadyExistsException(
+                "No se puede eliminar al ciudadano porque está registrado como padre o madre en un acta de nacimiento.");
+        }
+
         citizenRepository.delete(citizen);
     }
+
+
+    @Override
+    public CitizenResponseDto fetchCitizenByDni(String dni) {
+        Citizen citizen = citizenRepository.findByDni(dni)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                    "Citizen",
+                     "dni", 
+                     dni
+                ));
+        return CitizenMapper.toResponseDto(citizen);
+    }    
 
     // ==========================================
     // Private validation helpers

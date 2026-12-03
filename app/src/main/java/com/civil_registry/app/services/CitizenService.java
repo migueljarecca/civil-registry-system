@@ -16,4 +16,7 @@ public interface CitizenService {
     CitizenResponseDto updateCitizen(Long id, CitizenCreateDto citizenCreateDto);
 
     void deleteCitizen(Long id);
+    
+
+    CitizenResponseDto fetchCitizenByDni(String dni);
 }

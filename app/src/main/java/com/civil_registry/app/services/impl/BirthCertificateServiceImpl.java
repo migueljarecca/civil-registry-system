@@ -65,30 +65,53 @@ public class BirthCertificateServiceImpl implements BirthCertificateService {
 
     @Override
     public BirthCertificateResponseDto createCertificate(BirthCertificateCreateDto createDto) {
+
+        // Validar que el ciudadano no tenga ya un acta
+        certificateRepository.findByCitizenId(createDto.getCitizenId()).ifPresent(existing -> {
+            throw new ResourceAlreadyExistsException("El ciudadano ya tiene un acta de nacimiento registrada.");
+        });        
         
+        // 1. Validar que el número de acta no exista
         certificateRepository.findByCertificateNumber(createDto.getCertificateNumber()).ifPresent(existing -> {
             throw new ResourceAlreadyExistsException(
                 "Certificate with number " 
-                + createDto.getCertificateNumber() 
-                + " already exists.");
+                + createDto.getCertificateNumber() + 
+                " already exists.");
         });
 
+        // 2. Buscar al ciudadano (hijo) - Este es OBLIGATORIO
         Citizen citizen = citizenRepository.findById(createDto.getCitizenId())
                 .orElseThrow(() -> new ResourceNotFoundException(
-                    "Citizen (child)", "id", String.valueOf(createDto.getCitizenId())));
+                    "Citizen (child)", 
+                    "id", 
+                    String.valueOf(createDto.getCitizenId())));
 
-        Citizen father = citizenRepository.findById(createDto.getFatherId())
-                .orElseThrow(() -> new ResourceNotFoundException(
-                    "Citizen (father)", "id", String.valueOf(createDto.getFatherId())));
+        // 3. Buscar al padre (Si el ID viene en el DTO)
+        Citizen father = null;
+        if (createDto.getFatherId() != null) {
+            father = citizenRepository.findById(createDto.getFatherId())
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                        "Citizen (father)",
+                         "id",
+                        String.valueOf(createDto.getFatherId())));
+        }
 
-        Citizen mother = citizenRepository.findById(createDto.getMotherId())
-                .orElseThrow(() -> new ResourceNotFoundException(
-                    "Citizen (mother)", "id", String.valueOf(createDto.getMotherId())));
+        // 4. Buscar a la madre (Si el ID viene en el DTO)
+        Citizen mother = null;
+        if (createDto.getMotherId() != null) {
+            mother = citizenRepository.findById(createDto.getMotherId())
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                        "Citizen (mother)", 
+                        "id", 
+                        String.valueOf(createDto.getMotherId())));
+        }
 
+        // 5. Mapear y guardar
         BirthCertificate certificate = BirthCertificateMapper.toEntity(createDto, citizen, father, mother);
         BirthCertificate savedCertificate = certificateRepository.save(certificate);
 
         return BirthCertificateMapper.toResponseDto(savedCertificate);
+  
     }
 
     @Override

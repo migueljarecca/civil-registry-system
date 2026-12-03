@@ -15,4 +15,13 @@ public interface BirthCertificateRepository extends JpaRepository<BirthCertifica
     
     // To find the birth certificate for a specific citizen
     Optional<BirthCertificate> findByCitizenId(Long citizenId);
+
+    // To check if a citizen has an associated birth certificate
+    boolean existsByCitizenId(Long citizenId);
+
+    // To check if a person is registered as a father in any birth certificate
+    boolean existsByFatherId(Long fatherId);
+
+    // To check if a person is registered as a mother in any birth certificate
+    boolean existsByMotherId(Long motherId);
 }
