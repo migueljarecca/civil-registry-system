@@ -1,0 +1,165 @@
+.selectorWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  background-color: var(--color-bg);
+  padding: var(--space-md);
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+}
+
+.label {
+  font-family: var(--font-button);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--color-text);
+}
+
+.searchBox {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+.input {
+  flex: 1;
+  height: 4rem;
+  padding: 0 var(--space-md);
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  outline: none;
+}
+
+.input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-primary-light);
+}
+
+.errorMessage {
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  color: var(--color-danger);
+  background-color: var(--color-danger-bg);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: 6px;
+  margin-top: var(--space-xs);
+}
+
+.createAction {
+  margin-top: var(--space-xs);
+  display: flex;
+  justify-content: flex-start;
+}
+
+.selectedCard {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr auto;
+  align-items: center;
+  gap: var(--space-md);
+  background-color: var(--color-surface);
+  padding: var(--space-md) var(--space-lg);
+  border-radius: 8px;
+  border: 1px solid var(--color-primary-light);
+  box-shadow: var(--shadow-sm);
+}
+
+.citizenMainInfo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.citizenInfo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.icon {
+  font-size: 3.2rem;
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.citizenName {
+  display: block;
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  font-weight: var(--fw-bold);
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis; /* If the name is too long, add "..."*/
+}
+
+.citizenDni {
+  display: block;
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+}
+
+/* Details (Date and Genre) */
+.citizenDetails {
+  display: flex;
+  gap: var(--space-lg);
+}
+
+.detailItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.detailLabel {
+  font-family: var(--font-button);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.detailValue {
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--color-text);
+}
+
+/* Remove button */
+.clearBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 50%;
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger);
+  border: none;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.clearBtn:hover {
+  background-color: var(--color-danger);
+  color: #fff;
+}
+
+@media (max-width: 768px) {
+  .selectedCard {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+  }
+
+  .citizenDetails {
+    grid-column: 1 / -1;
+    padding-top: var(--space-sm);
+    border-top: 1px solid var(--color-border);
+  }
+}

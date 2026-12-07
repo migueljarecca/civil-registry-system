@@ -8,17 +8,29 @@
   z-index: var(--z-modal);
   padding: var(--space-md);
   backdrop-filter: blur(2px);
+  overflow-y: auto;
 }
 
 .modal {
   background-color: var(--color-surface);
   border-radius: 16px;
-  width: 100%;
-  max-width: 48rem;
   box-shadow: var(--shadow-lg);
   display: flex;
   flex-direction: column;
   animation: modalIn 0.2s ease-out;
+  margin: auto;
+  max-height: 90vh;
+}
+
+/* ============ TAMAÑOS DEL MODAL ============ */
+.md {
+  width: 100%;
+  max-width: 48rem;
+}
+
+.lg {
+  width: 90%; /* Ocupa el 90% de la pantalla en móvil */
+  max-width: 85rem; /* Pero no más de 85rem en desktop */
 }
 
 @keyframes modalIn {
@@ -73,6 +85,7 @@
   font-size: var(--fs-base);
   color: var(--color-text);
   line-height: var(--lh-loose);
+  overflow-y: auto;
 }
 
 .footer {

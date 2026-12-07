@@ -5,6 +5,7 @@ import {
   createCitizen,
   updateCitizen,
   deleteCitizen,
+  getCitizenByDni,
 } from '../../services/citizenService';
 
 // Helpers for extracting the error message
@@ -74,6 +75,17 @@ export const deleteCitizenThunk = createAsyncThunk(
     try {
       await deleteCitizen(id);
       return id;
+    } catch (error) {
+      return rejectWithValue(extractErrorMessage(error));
+    }
+  },
+);
+
+export const fetchCitizenByDniThunk = createAsyncThunk(
+  'citizens/fetchByDni',
+  async (dni, { rejectWithValue }) => {
+    try {
+      return await getCitizenByDni(dni);
     } catch (error) {
       return rejectWithValue(extractErrorMessage(error));
     }
@@ -190,6 +202,21 @@ const citizensSlice = createSlice({
       .addCase(deleteCitizenThunk.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
+      })
+
+      // fetchByDni
+      .addCase(fetchCitizenByDniThunk.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchCitizenByDniThunk.fulfilled, (state, action) => {
+        state.loading = false;
+        state.currentCitizen = action.payload;
+      })
+      .addCase(fetchCitizenByDniThunk.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+        state.currentCitizen = null;
       });
   },
 });

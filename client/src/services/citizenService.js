@@ -24,3 +24,8 @@ export const deleteCitizen = async (id) => {
   const { data } = await axiosClient.delete(`/citizens/${id}`);
   return data;
 };
+
+export const getCitizenByDni = async (dni) => {
+  const { data } = await axiosClient.get(`/citizens/search?dni=${dni}`);
+  return data;
+};

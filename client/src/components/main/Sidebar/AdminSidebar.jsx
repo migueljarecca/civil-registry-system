@@ -22,6 +22,7 @@ const menuSections = [
         items: [
             { to: '/admin/users', label: 'Usuarios', icon: <Users /> },
             { to: '/admin/citizens', label: 'Ciudadanos', icon: <Identification /> },
+            { to: '/admin/birth-certificates', label: 'Actas de Nacimiento', icon: <Identification /> },
         ]
     }
 ];

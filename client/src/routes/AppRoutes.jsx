@@ -26,6 +26,9 @@ import { UserDetailPage } from "../pages/dashboard/users/UserDetailPage"
 import { CitizenListPage } from "../pages/dashboard/citizens/CitizenListPage"
 import { CitizenFormPage } from "../pages/dashboard/citizens/CitizenFormPage"
 import { CitizenDetailPage } from "../pages/dashboard/citizens/CitizenDetailPage"
+import { BirthCertificateListPage } from "../pages/dashboard/birth-certificates/BirthCertificateListPage"
+import { BirthCertificateFormPage } from "../pages/dashboard/birth-certificates/BirthCertificateFormPage"
+import { BirthCertificateDetailPage } from "../pages/dashboard/birth-certificates/BirthCertificateDetailPage"
 
 
 export const AppRoutes = () => {
@@ -85,6 +88,12 @@ export const AppRoutes = () => {
           <Route path="/admin/citizens/new" element={<CitizenFormPage />} />
           <Route path="/admin/citizens/:id" element={<CitizenDetailPage />} />
           <Route path="/admin/citizens/:id/edit" element={<CitizenFormPage />} />
+
+          {/* Birth Certificates */}
+          <Route path="/admin/birth-certificates" element={<BirthCertificateListPage />} />
+          <Route path="/admin/birth-certificates/new" element={<BirthCertificateFormPage />} />
+          <Route path="/admin/birth-certificates/:id" element={<BirthCertificateDetailPage />} />
+          {/* Note: There is no edit path, as the records are not edited; they are only created, and a PDF is uploaded to them.*/}
         </Route>
       </Route>
 
