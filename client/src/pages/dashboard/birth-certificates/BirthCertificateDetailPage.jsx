@@ -4,105 +4,212 @@ import { useParams, Link } from 'react-router-dom';
 import {
     fetchCertificateById,
     clearCurrentCertificate,
+    clearCertificatesError,
     fetchDocumentUrlThunk,
     uploadDocumentThunk
 } from '../../../store/slices/birthCertificatesSlice';
+import { Card } from '../../../components/ui/Card/Card';
+import { Button } from '../../../components/ui/Button/Button';
+import { Spinner } from '../../../components/ui/Spinner/Spinner';
+import { Alert } from '../../../components/ui/Alert/Alert';
+import { UserCircle, DocumentArrowUp, DocumentText, ArrowLeft } from '../../../assets/icons/Common/Common';
+import styles from './BirthCertificateDetailPage.module.css';
+import { CheckCircle, ExclamationTriangle } from '../../../assets/icons/Alert/Alert';
 
 export const BirthCertificateDetailPage = () => {
     const { id } = useParams();
     const dispatch = useDispatch();
 
-    const { currentCertificate, documentUrl, loading, error } = useSelector((state) => state.birthCertificates);
+    const { currentCertificate, loading, error } = useSelector((state) => state.birthCertificates);
 
-    // Estados locales para manejar la subida del PDF
-    const [file, setFile] = useState(null);
-    const [uploadError, setUploadError] = useState(null);
+    const [isUploading, setIsUploading] = useState(false);
 
     useEffect(() => {
-        dispatch(fetchCertificateById(id));
-        return () => dispatch(clearCurrentCertificate());
-    }, [dispatch, id]);
-
-    // Cuando obtenemos la URL firmada, abrimos el PDF en una nueva pestaña
-    useEffect(() => {
-        if (documentUrl) {
-            window.open(documentUrl, '_blank');
+        if (id) {
+            dispatch(fetchCertificateById(id));
         }
-    }, [documentUrl]);
+        return () => {
+            dispatch(clearCurrentCertificate());
+            dispatch(clearCertificatesError());
+        };
+    }, [id, dispatch]);
 
-    const handleViewPdf = () => {
-        dispatch(fetchDocumentUrlThunk(id));
+    const handleViewDocument = async () => {
+        const result = await dispatch(fetchDocumentUrlThunk(id));
+        if (fetchDocumentUrlThunk.fulfilled.match(result)) {
+            window.open(result.payload.documentUrl, '_blank');
+        }
     };
 
-    const handleFileChange = (e) => {
-        setFile(e.target.files[0]);
-        setUploadError(null); // Limpiamos el error al seleccionar un nuevo archivo
-    };
+    const handleFileUpload = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
 
-    const handleUpload = async () => {
-        if (!file) {
-            setUploadError('Por favor, selecciona un archivo PDF primero.');
+        if (file.type !== 'application/pdf') {
+            alert('Solo se permiten archivos PDF.');
+            return;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+            alert('El archivo no puede superar los 10MB.');
             return;
         }
 
-        setUploadError(null); // Limpiamos el error antes de intentar
-
+        setIsUploading(true);
         const result = await dispatch(uploadDocumentThunk({ id, file }));
+        setIsUploading(false);
 
         if (uploadDocumentThunk.fulfilled.match(result)) {
-            alert('PDF subido correctamente.');
-            setFile(null);
+            // We’ve refreshed the record so that the "view PDF" button appears.
             dispatch(fetchCertificateById(id));
         } else {
-            // El payload del rejectWithValue contiene el mensaje del backend (PdfValidator)
-            setUploadError(result.payload);
+            alert('Error al subir el PDF. Reintente.');
         }
     };
 
-    if (loading && !currentCertificate) return <p>Cargando acta...</p>;
-    if (error) return <div style={{ color: 'red' }}>{error}</div>; // Error general de la carga del acta
-    if (!currentCertificate) return null;
+    const formatDate = (dateString) => {
+        if (!dateString) return '—';
+        return new Date(dateString).toLocaleDateString('es-PE', {
+            year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+    };
+
+    if (loading && !currentCertificate) {
+        return <Spinner centered label="Cargando detalles del acta..." />;
+    }
+
+    if (error) {
+        return <Alert variant="error" title="Error al cargar el acta">{error}</Alert>;
+    }
+
+    if (!currentCertificate) {
+        return null;
+    }
+
+    const hasDocument = currentCertificate.scannedDocumentPath != null;
 
     return (
-        <div>
-            <h1>Acta: {currentCertificate.certificateNumber}</h1>
+        <div className={styles.page}>
 
-            <p><strong>Hijo:</strong> {currentCertificate.citizenFullName}</p>
-            <p><strong>Padre:</strong> {currentCertificate.fatherFullName}</p>
-            <p><strong>Madre:</strong> {currentCertificate.motherFullName}</p>
-
-            <div style={{ marginTop: '20px', padding: '10px', border: '1px solid #ccc' }}>
-                <h3>Documento Escaneado</h3>
-
-                {currentCertificate.scannedDocumentPath ? (
-                    <div>
-                        <p style={{ color: 'green' }}>El acta tiene un PDF asociado.</p>
-                        <button onClick={handleViewPdf} disabled={loading}>
-                            {loading ? 'Generando enlace...' : 'Ver PDF Escaneado'}
-                        </button>
-                    </div>
-                ) : (
-                    <p style={{ color: 'orange' }}>No hay PDF asociado a esta acta.</p>
-                )}
-
-                <div style={{ marginTop: '20px' }}>
-                    <p>Subir / Reemplazar PDF:</p>
-                    <input type="file" accept="application/pdf" onChange={handleFileChange} />
-                    <button onClick={handleUpload} disabled={loading} style={{ marginLeft: '10px' }}>
-                        {loading ? 'Subiendo...' : 'Subir PDF'}
-                    </button>
-
-                    {/* Mostramos el error justo debajo del botón de subida */}
-                    {uploadError && (
-                        <p style={{ color: 'red', marginTop: '5px', fontWeight: 'bold' }}>
-                            {uploadError}
-                        </p>
+            {/* Header */}
+            <div className={styles.header}>
+                <div>
+                    <Link to="/admin/birth-certificates" className={styles.backLink}>
+                        <ArrowLeft /> Volver al listado
+                    </Link>
+                    <h2 className={styles.title}>Detalle de la Partida</h2>
+                    <p className={styles.subtitle}>Acta N° {currentCertificate.certificateNumber}</p>
+                </div>
+                <div className={styles.headerActions}>
+                    {hasDocument ? (
+                        <Button variant="primary" size="md" onClick={handleViewDocument} loading={loading}>
+                            <DocumentText /> Ver PDF
+                        </Button>
+                    ) : (
+                        <div className={styles.uploadWrapper}>
+                            <input
+                                type="file"
+                                accept="application/pdf"
+                                id="pdf-upload"
+                                onChange={handleFileUpload}
+                                disabled={isUploading}
+                                className={styles.fileInput}
+                            />
+                            <label htmlFor="pdf-upload" className={styles.uploadBtn}>
+                                {isUploading ? 'Subiendo...' : <><DocumentArrowUp /> Subir PDF</>}
+                            </label>
+                        </div>
                     )}
                 </div>
             </div>
 
-            <br />
-            <Link to="/admin/birth-certificates">Volver a la lista</Link>
+            <div className={styles.gridContainer}>
+
+                {/* Left Column: Record Details */}
+                <div className={styles.mainColumn}>
+                    <Card title="Datos del Acta">
+                        <div className={styles.dataGrid}>
+                            <div className={styles.dataGroup}>
+                                <span className={styles.label}>Número de Acta</span>
+                                <span className={styles.value}>{currentCertificate.certificateNumber}</span>
+                            </div>
+                            <div className={styles.dataGroup}>
+                                <span className={styles.label}>Estado del Documento</span>
+                                {hasDocument ? (
+                                    <span className={`${styles.value} ${styles.statusSuccess}`}>
+                                        <CheckCircle /> PDF Adjunto
+                                    </span>
+                                ) : (
+                                    <span className={`${styles.value} ${styles.statusWarning}`}>
+                                        <ExclamationTriangle /> Sin PDF
+                                    </span>
+                                )}
+                            </div>
+                        </div>
+                    </Card>
+
+                    <Card title="Información del Sistema" padding="md" className={styles.auditCard}>
+                        <div className={styles.auditList}>
+                            <div className={styles.auditItem}>
+                                <span className={styles.auditLabel}>ID del Acta</span>
+                                <span className={styles.auditValue}>#{currentCertificate.id}</span>
+                            </div>
+                            <div className={styles.auditItem}>
+                                <span className={styles.auditLabel}>Cargada al sistema el</span>
+                                <span className={styles.auditValue}>{formatDate(currentCertificate.createdAt)}</span>
+                            </div>
+                            <div className={styles.auditItem}>
+                                <span className={styles.auditLabel}>Cargada al sistema por</span>
+                                <span className={styles.auditValue}>{currentCertificate.createdBy || 'Sistema'}</span>
+                            </div>
+                        </div>
+                    </Card>
+                </div>
+
+                {/* Right Column: Involved Parties */}
+                <div className={styles.sideColumn}>
+                    <Card title="Personas Involucradas">
+                        <div className={styles.peopleList}>
+
+                            {/* Owner */}
+                            <div className={styles.personItem}>
+                                <div className={styles.personHeader}>
+                                    <UserCircle className={styles.personIcon} />
+                                    <span className={styles.personRole}>Dueño de la Partida</span>
+                                </div>
+                                <span className={styles.personName}>{currentCertificate.citizenFullName}</span>
+                            </div>
+
+                            {/* Father */}
+                            <div className={styles.personItem}>
+                                <div className={styles.personHeader}>
+                                    <UserCircle className={styles.personIcon} />
+                                    <span className={styles.personRole}>Padre</span>
+                                </div>
+                                {currentCertificate.fatherFullName ? (
+                                    <span className={styles.personName}>{currentCertificate.fatherFullName}</span>
+                                ) : (
+                                    <span className={styles.notDeclared}>No declarado</span>
+                                )}
+                            </div>
+
+                            {/* Mother */}
+                            <div className={styles.personItem}>
+                                <div className={styles.personHeader}>
+                                    <UserCircle className={styles.personIcon} />
+                                    <span className={styles.personRole}>Madre</span>
+                                </div>
+                                {currentCertificate.motherFullName ? (
+                                    <span className={styles.personName}>{currentCertificate.motherFullName}</span>
+                                ) : (
+                                    <span className={styles.notDeclared}>No declarada</span>
+                                )}
+                            </div>
+
+                        </div>
+                    </Card>
+                </div>
+
+            </div>
         </div>
     );
 };
