@@ -27,9 +27,9 @@ const extractErrorPayload = (error) => {
 // Thunks
 export const fetchAllCitizens = createAsyncThunk(
   'citizens/fetchAll',
-  async (_, { rejectWithValue }) => {
+  async (filters = {}, { rejectWithValue }) => {
     try {
-      return await getAllCitizens();
+      return await getAllCitizens(filters);
     } catch (error) {
       return rejectWithValue(extractErrorMessage(error));
     }
@@ -94,6 +94,10 @@ export const fetchCitizenByDniThunk = createAsyncThunk(
 
 const initialState = {
   citizens: [],
+  totalPages: 0,
+  totalElements: 0,
+  currentPage: 0,
+
   currentCitizen: null,
   loading: false,
   error: null,
@@ -126,7 +130,10 @@ const citizensSlice = createSlice({
       })
       .addCase(fetchAllCitizens.fulfilled, (state, action) => {
         state.loading = false;
-        state.citizens = action.payload;
+        state.citizens = action.payload.content;
+        state.totalPages = action.payload.totalPages;
+        state.totalElements = action.payload.totalElements;
+        state.currentPage = action.payload.number;
       })
       .addCase(fetchAllCitizens.rejected, (state, action) => {
         state.loading = false;

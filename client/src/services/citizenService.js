@@ -1,7 +1,8 @@
 import axiosClient from '../api/Axios';
 
-export const getAllCitizens = async () => {
-  const { data } = await axiosClient.get('/citizens');
+export const getAllCitizens = async (filters = {}) => {
+  // Axios convierte el objeto filters en ?searchTerm=...&page=...
+  const { data } = await axiosClient.get('/citizens', { params: filters });
   return data;
 };
 
