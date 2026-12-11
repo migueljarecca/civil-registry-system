@@ -1,13 +1,14 @@
 package com.civil_registry.app.services;
 
-import java.util.List;
+import org.springframework.data.domain.Page;
 
 import com.civil_registry.app.models.dto.citizen.CitizenCreateDto;
+import com.civil_registry.app.models.dto.citizen.CitizenFilterDto;
 import com.civil_registry.app.models.dto.citizen.CitizenResponseDto;
 
 public interface CitizenService {
 
-    List<CitizenResponseDto> fetchAllCitizens();
+    Page<CitizenResponseDto> fetchAllCitizens(CitizenFilterDto filter);
 
     CitizenResponseDto fetchCitizen(Long id);
 

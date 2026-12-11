@@ -1,19 +1,23 @@
 package com.civil_registry.app.services.impl;
 
-import java.util.ArrayList;
-import java.util.List;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import com.civil_registry.app.exception.common.ResourceAlreadyExistsException;
 import com.civil_registry.app.exception.common.ResourceNotFoundException;
 import com.civil_registry.app.models.dto.citizen.CitizenCreateDto;
+import com.civil_registry.app.models.dto.citizen.CitizenFilterDto;
 import com.civil_registry.app.models.dto.citizen.CitizenResponseDto;
 import com.civil_registry.app.models.entities.Citizen;
 import com.civil_registry.app.models.mapper.CitizenMapper;
 import com.civil_registry.app.repositories.BirthCertificateRepository;
 import com.civil_registry.app.repositories.CitizenRepository;
 import com.civil_registry.app.services.CitizenService;
+import com.civil_registry.app.specifications.CitizenSpecification;
 
 @Service
 public class CitizenServiceImpl implements CitizenService {
@@ -28,14 +32,23 @@ public class CitizenServiceImpl implements CitizenService {
     }
 
     @Override
-    public List<CitizenResponseDto> fetchAllCitizens() {
-        List<Citizen> citizens = citizenRepository.findAll();
-        List<CitizenResponseDto> response = new ArrayList<>();
+    public Page<CitizenResponseDto> fetchAllCitizens(CitizenFilterDto filter) {
+        
+        Sort.Direction direction = filter.getSortDirection().equalsIgnoreCase("desc") 
+                ? Sort.Direction.DESC : Sort.Direction.ASC;
+        Pageable pageable = PageRequest.of(filter.getPage(), filter.getSize(), Sort.by(direction, filter.getSortBy()));
 
-        for (Citizen citizen : citizens) {
-            response.add(CitizenMapper.toResponseDto(citizen));
-        }
-        return response;
+        // We build the specification using the filters.
+        Specification<Citizen> spec = CitizenSpecification.filterBy(
+                filter.getSearchTerm(), 
+                filter.getBirthYear(), 
+                filter.getGender()
+        );
+
+        // We execute the query
+        Page<Citizen> citizensPage = citizenRepository.findAll(spec, pageable);
+
+        return citizensPage.map(CitizenMapper::toResponseDto);
     }
 
     @Override

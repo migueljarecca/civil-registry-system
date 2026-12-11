@@ -1,8 +1,8 @@
 package com.civil_registry.app.controller;
 
 import java.net.URI;
-import java.util.List;
 
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.civil_registry.app.constants.UserConstants;
 import com.civil_registry.app.models.dto.ResponseDto;
 import com.civil_registry.app.models.dto.citizen.CitizenCreateDto;
+import com.civil_registry.app.models.dto.citizen.CitizenFilterDto;
 import com.civil_registry.app.models.dto.citizen.CitizenResponseDto;
 import com.civil_registry.app.services.CitizenService;
 
@@ -36,8 +37,25 @@ public class CitizenController {
     }
 
     @GetMapping
-    public ResponseEntity<List<CitizenResponseDto>> fetchAllCitizens() {
-        return ResponseEntity.ok(citizenService.fetchAllCitizens());
+    public ResponseEntity<Page<CitizenResponseDto>> fetchAllCitizens(
+            @RequestParam(required = false) String searchTerm,
+            @RequestParam(required = false) Integer birthYear,
+            @RequestParam(required = false) String gender,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDirection) {
+
+        CitizenFilterDto filter = new CitizenFilterDto();
+        filter.setSearchTerm(searchTerm);
+        filter.setBirthYear(birthYear);
+        filter.setGender(gender);
+        filter.setPage(page);
+        filter.setSize(size);
+        filter.setSortBy(sortBy);
+        filter.setSortDirection(sortDirection);
+
+        return ResponseEntity.ok(citizenService.fetchAllCitizens(filter));
     }
 
     @GetMapping("/{id}")
